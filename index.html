@@ -506,6 +506,102 @@
             transform: translate(-50%, -50%);
             transition: opacity 0.3s;
         }
+
+        /* ===== MOBILE RESPONSIVENESS ===== */
+        @media (max-width: 768px) {
+            .floating-collage {
+                position: relative;
+                right: auto;
+                top: auto;
+                width: 140px;
+                margin: 0 auto 1.5rem auto;
+                opacity: 0.85;
+                display: block;
+            }
+            .hero {
+                padding: 1.5rem 1.2rem;
+                min-height: 100svh;
+                justify-content: center;
+            }
+            .hero-tagline {
+                font-size: 0.6rem;
+                letter-spacing: 0.3em;
+                margin-bottom: 1rem;
+            }
+            .hero-title-bold {
+                font-size: clamp(3.5rem, 15vw, 5rem);
+            }
+            .hero-title-italic {
+                font-size: clamp(2.8rem, 12vw, 4rem);
+            }
+            .hero-subtitle {
+                margin-top: 1.5rem;
+                margin-bottom: 2rem;
+                font-size: 0.6rem;
+            }
+            .section-spread {
+                min-height: auto;
+                padding: 40px 1rem;
+            }
+            .glass-section {
+                padding: 2rem 1.5rem;
+                border-radius: 24px;
+            }
+            .section-title {
+                font-size: clamp(1.6rem, 6vw, 2.2rem);
+                margin-bottom: 1.5rem;
+            }
+            .submit-btn {
+                padding: 1.2rem 2rem;
+                font-size: 0.85rem;
+            }
+            .upload-zone {
+                aspect-ratio: 4/3;
+            }
+            .page-counter {
+                display: none;
+            }
+            .cursor-glow {
+                display: none;
+            }
+            .blob {
+                width: 300px;
+                height: 300px;
+            }
+            footer {
+                padding: 3rem 1.5rem;
+            }
+            .star-1 { left: 5%; top: 20%; }
+            .star-2 { right: 3%; bottom: 30%; }
+            .star-3 { left: 15%; bottom: 15%; }
+            .floating-star svg {
+                width: 16px;
+                height: 16px;
+            }
+            .polaroid {
+                width: 70px;
+                height: 90px;
+            }
+            .polaroid-inner {
+                height: 55px;
+            }
+        }
+
+        @media (max-width: 390px) {
+            .hero-title-bold {
+                font-size: 3.2rem;
+            }
+            .hero-title-italic {
+                font-size: 2.5rem;
+            }
+            .glass-section {
+                padding: 1.5rem 1.2rem;
+                border-radius: 20px;
+            }
+            .floating-collage {
+                width: 120px;
+            }
+        }
     </style>
 </head>
 <body>
