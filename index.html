@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CDM Social Media - Share Your Story</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Space+Mono:wght@400;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #080808;
+            --card-bg: rgba(255, 255, 255, 0.02);
+            --border: rgba(255, 255, 255, 0.08);
+            --columbia-blue: #B9D9EB;
+            --text: #FFFFFF;
+            --text-dim: rgba(255, 255, 255, 0.5);
+            --glass-shine: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 50%, rgba(255,255,255,0.02) 100%);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            background-image:
+                radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.02) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.02) 0%, transparent 40%);
+        }
+        ::-webkit-scrollbar { display: none; }
+
+        /* ===== HERO ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            text-align: center;
+            padding: 2rem;
+            overflow: hidden;
+        }
+        .hero-tagline {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 2rem;
+        }
+        /* OSSEOUS & porcelain style font pairing */
+        .hero-title-bold {
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+            font-size: clamp(5rem, 13vw, 11rem);
+            line-height: 0.85;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+            display: block;
+        }
+        .hero-title-italic {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-style: italic;
+            font-size: clamp(4rem, 10vw, 8rem);
+            line-height: 1;
+            color: rgba(185, 217, 235, 0.7);
+            display: block;
+            margin-top: -0.3rem;
+            letter-spacing: -0.01em;
+        }
+        /* Interactive title letters */
+        .title-char {
+            display: inline-block;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), color 0.3s;
+            cursor: default;
+        }
+        .title-char:hover {
+            transform: translateY(-8px) scale(1.15);
+            color: var(--columbia-blue);
+        }
+        .hero-title-italic .title-char:hover {
+            color: #fff;
+        }
+        .hero-subtitle {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            margin-top: 2.5rem;
+            margin-bottom: 3rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+        .hero-scroll {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            opacity: 0.4;
+            animation: bounce 2s infinite;
+        }
+        .hero-scroll span {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+        }
+        .hero-scroll svg {
+            width: 20px; height: 20px;
+            stroke: white; stroke-width: 2; fill: none;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(8px); }
+        }
+
+        /* ===== FLOATING COLLAGE ===== */
+        .floating-collage {
+            position: absolute;
+            right: 8%;
+            top: 12%;
+            width: clamp(150px, 20vw, 250px);
+            z-index: 20;
+            opacity: 0.75;
+            pointer-events: none;
+        }
+        .floating-collage img {
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 20px 40px rgba(0,0,0,0.6));
+            animation: collageFloat 8s ease-in-out infinite;
+        }
+        @keyframes collageFloat {
+            0%, 100% { transform: translateY(0) rotate(3deg); }
+            33% { transform: translateY(-20px) rotate(-5deg); }
+            66% { transform: translateY(10px) rotate(6deg); }
+        }
+
+        /* ===== FLOATING STARS ===== */
+        .floating-star {
+            position: absolute;
+            z-index: 15;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+        .floating-star svg {
+            fill: var(--columbia-blue);
+            filter: drop-shadow(0 0 15px rgba(185, 217, 235, 0.2));
+        }
+        .star-1 { left: 10%; top: 25%; animation: starFloat1 6s ease-in-out infinite; }
+        .star-2 { right: 5%; bottom: 25%; animation: starFloat2 7s ease-in-out infinite; }
+        .star-3 { left: 20%; bottom: 18%; animation: starFloat3 5s ease-in-out infinite; }
+        @keyframes starFloat1 {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+            50% { transform: translateY(-25px) rotate(30deg) scale(1.1); }
+        }
+        @keyframes starFloat2 {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(-20deg); }
+        }
+        @keyframes starFloat3 {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(0.9); }
+            50% { transform: translateY(-20px) rotate(15deg) scale(1); }
+        }
+
+        /* ===== SECTIONS ===== */
+        .section-spread {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* ===== GLASS CARD ===== */
+        .glass-section {
+            background: var(--card-bg);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            padding: 3.5rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.8);
+            transition: border-color 0.5s ease, box-shadow 0.5s ease;
+        }
+        .glass-section::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: var(--glass-shine);
+            pointer-events: none;
+        }
+        .glass-section:hover {
+            border-color: rgba(185, 217, 235, 0.12);
+        }
+
+        /* ===== SECTION NUMBERS (clean, no sticker) ===== */
+        .section-num {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        /* ===== SECTION HEADERS ===== */
+        .section-title {
+            font-family: 'Instrument Serif', serif;
+            font-style: italic;
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 400;
+            margin-bottom: 2.5rem;
+            letter-spacing: -0.01em;
+        }
+
+        /* ===== FORM ELEMENTS ===== */
+        label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-dim);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        .field-hint {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.3);
+            margin-bottom: 0.75rem;
+            font-style: italic;
+            line-height: 1.5;
+        }
+        input[type="text"], input[type="email"], input[type="date"], textarea, select {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1rem;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            border-radius: 12px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: rgba(185, 217, 235, 0.4);
+            background: rgba(255,255,255,0.06);
+            box-shadow: 0 0 30px rgba(185, 217, 235, 0.05);
+            transform: translateY(-1px);
+        }
+        /* Hover interaction on inputs */
+        input[type="text"]:hover, input[type="email"]:hover, input[type="date"]:hover, textarea:hover {
+            border-color: rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.04);
+        }
+        select {
+            appearance: none;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.4)' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+        select option { background: #1a1a1a; color: white; }
+        textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+        .field-group { display: flex; flex-direction: column; gap: 2rem; }
+        .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        @media (max-width: 600px) { .field-row { grid-template-columns: 1fr; } }
+
+        /* ===== PILL TAGS WITH HOVER ===== */
+        .tag-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.25rem; }
+        .tag-checkbox { display: none; }
+        .tag-label {
+            padding: 8px 18px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            color: var(--text-dim);
+            font-family: 'Inter', sans-serif;
+        }
+        .tag-label:hover {
+            border-color: rgba(255,255,255,0.3);
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .tag-checkbox:checked + .tag-label {
+            background: rgba(185, 217, 235, 0.15);
+            color: var(--columbia-blue);
+            border-color: rgba(185, 217, 235, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(185, 217, 235, 0.1);
+        }
+
+        /* ===== URGENCY PILLS WITH HOVER ===== */
+        .urgency-group { display: flex; flex-direction: column; gap: 8px; margin-top: 0.25rem; }
+        .urgency-radio { display: none; }
+        .urgency-label {
+            padding: 12px 20px;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            color: var(--text-dim);
+            display: block;
+        }
+        .urgency-label:hover {
+            border-color: rgba(255,255,255,0.2);
+            color: #fff;
+            transform: translateX(6px);
+            background: rgba(255,255,255,0.02);
+        }
+        .urgency-radio:checked + .urgency-label {
+            background: rgba(185, 217, 235, 0.1);
+            color: var(--columbia-blue);
+            border-color: rgba(185, 217, 235, 0.3);
+            transform: translateX(6px);
+        }
+
+        /* ===== PHOTO UPLOAD ZONE ===== */
+        .upload-zone {
+            aspect-ratio: 16/9;
+            background: rgba(255,255,255,0.02);
+            border: 2px dashed rgba(255,255,255,0.1);
+            border-radius: 24px;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+        .upload-zone:hover {
+            background: rgba(255,255,255,0.06);
+            border-color: var(--columbia-blue);
+            transform: scale(1.01);
+            box-shadow: 0 20px 60px rgba(185, 217, 235, 0.05);
+        }
+        .upload-zone svg {
+            width: 48px; height: 48px;
+            stroke: rgba(255,255,255,0.2); fill: none; stroke-width: 1.5;
+            margin-bottom: 1rem;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .upload-zone:hover svg { transform: scale(1.15) translateY(-4px); stroke: var(--columbia-blue); }
+        .upload-zone span {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: rgba(255,255,255,0.3);
+            transition: color 0.3s;
+        }
+        .upload-zone:hover span { color: var(--columbia-blue); }
+
+        /* ===== POLAROID ===== */
+        .polaroid {
+            position: absolute;
+            bottom: -10px; right: -10px;
+            width: 100px; height: 120px;
+            background: white;
+            padding: 6px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            transform: rotate(6deg);
+            z-index: 5;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.1);
+        }
+        .polaroid-inner {
+            width: 100%; height: 80px;
+            background: #1a1a1a;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .polaroid-inner svg { width: 24px; height: 24px; stroke: rgba(255,255,255,0.2); fill: none; }
+        .polaroid p {
+            font-family: 'Space Mono', monospace;
+            color: black; font-size: 6px; font-weight: 700;
+            margin-top: 4px; text-align: center;
+        }
+
+        /* ===== SUBMIT BUTTON ===== */
+        .submit-btn {
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 1.5rem 3rem;
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            font-size: 1rem;
+            border-radius: 100px;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            margin-top: 2rem;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            position: relative;
+            overflow: hidden;
+        }
+        .submit-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 20px 50px rgba(185, 217, 235, 0.25);
+            background: var(--columbia-blue);
+        }
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* ===== PERMISSION ===== */
+        .permission-row {
+            display: flex; align-items: flex-start; gap: 1rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            margin-bottom: 1rem;
+            transition: border-color 0.3s;
+        }
+        .permission-row:hover {
+            border-color: rgba(255,255,255,0.15);
+        }
+        .permission-row input[type="checkbox"] {
+            width: 20px; height: 20px; margin-top: 2px;
+            accent-color: var(--columbia-blue);
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .permission-row p {
+            font-size: 0.85rem; color: var(--text-dim); line-height: 1.6;
+        }
+
+        /* ===== BETA BANNER ===== */
+        .beta-banner {
+            text-align: center;
+            padding: 1rem 2rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: var(--columbia-blue);
+            opacity: 0.4;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            margin: 2rem 0;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            text-align: center;
+            padding: 6rem 2rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            letter-spacing: 0.3em;
+            opacity: 0.4;
+        }
+        footer a { color: var(--columbia-blue); text-decoration: none; }
+        footer a:hover { opacity: 0.8; }
+
+        /* ===== PAGE COUNTER ===== */
+        .page-counter {
+            position: fixed;
+            bottom: 2rem; right: 2rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.6rem;
+            letter-spacing: 0.2em;
+            color: var(--text-dim);
+            opacity: 0.5;
+            z-index: 90;
+            mix-blend-mode: difference;
+        }
+
+        /* ===== SMOOTH BLOB BACKGROUNDS (no grain) ===== */
+        .blob {
+            position: fixed;
+            width: 600px; height: 600px;
+            border-radius: 50%;
+            z-index: -1;
+            filter: blur(100px);
+            pointer-events: none;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; transform: scale(1); }
+            100% { opacity: 0.8; transform: scale(1.2); }
+        }
+
+        /* ===== CURSOR GLOW (interactive) ===== */
+        .cursor-glow {
+            position: fixed;
+            width: 300px; height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(185, 217, 235, 0.04) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            transform: translate(-50%, -50%);
+            transition: opacity 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <!-- Smooth blobs, NO noise overlay -->
+    <div class="blob" style="top: 0%; left: 0%; background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, rgba(0,0,0,0) 70%); animation: pulse 10s infinite alternate;"></div>
+    <div class="blob" style="bottom: 0%; right: 0%; background: radial-gradient(circle, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0) 70%); animation: pulse 12s infinite alternate-reverse;"></div>
+
+    <!-- Cursor glow that follows mouse -->
+    <div class="cursor-glow" id="cursorGlow"></div>
+
+    <!-- FLOATING STARS -->
+    <div class="floating-star star-1">
+        <svg width="28" height="28" viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+    </div>
+    <div class="floating-star star-2">
+        <svg width="20" height="20" viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+    </div>
+    <div class="floating-star star-3">
+        <svg width="16" height="16" viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+    </div>
+
+    <!-- PAGE COUNTER -->
+    <div class="page-counter">SEC <span id="pageNum">01</span> / 06</div>
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="sec-hero">
+        <!-- Floating collage photo - save your collage as collage-photo.png in the same folder -->
+        <div class="floating-collage" id="floatingCollage">
+            <img src="collage-photo.png" alt="" onerror="this.parentElement.style.display='none'">
+        </div>
+
+        <div class="hero-tagline">@columbiadentalmed</div>
+        <div>
+            <span class="hero-title-bold"><span class="title-char">S</span><span class="title-char">H</span><span class="title-char">A</span><span class="title-char">R</span><span class="title-char">E</span></span>
+            <span class="hero-title-italic"><span class="title-char">y</span><span class="title-char">o</span><span class="title-char">u</span><span class="title-char">r</span><span class="title-char">&nbsp;</span><span class="title-char">s</span><span class="title-char">t</span><span class="title-char">o</span><span class="title-char">r</span><span class="title-char">y</span></span>
+        </div>
+        <p class="hero-subtitle">We are the journalists of CDM. We want to get you out there.</p>
+
+        <div class="beta-banner">Currently in beta - your feedback shapes this</div>
+
+        <div class="hero-scroll">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <span>Scroll to begin</span>
+        </div>
+    </section>
+
+    <form id="cdmForm">
+
+    <!-- ============ SECTION 1: ABOUT YOU ============ -->
+    <section class="section-spread" id="sec-1">
+        <div class="glass-section reveal-box">
+            <span class="section-num">01 // About You</span>
+            <h2 class="section-title">Who's telling this story?</h2>
+
+            <div class="field-group">
+                <div class="field-row">
+                    <div>
+                        <label>Your Name *</label>
+                        <input type="text" placeholder="Full name" required>
+                    </div>
+                    <div>
+                        <label>Email and/or Phone *</label>
+                        <input type="text" placeholder="uni@columbia.edu or phone" required>
+                        <p class="field-hint">So we can follow up. You can also text photos directly to Parisa (ps3385@cumc.columbia.edu).</p>
+                    </div>
+                </div>
+                <div>
+                    <label>Your Year / Program *</label>
+                    <div class="tag-group">
+                        <input type="radio" name="year" id="y-d1" class="tag-checkbox"><label for="y-d1" class="tag-label">D1</label>
+                        <input type="radio" name="year" id="y-d2" class="tag-checkbox"><label for="y-d2" class="tag-label">D2</label>
+                        <input type="radio" name="year" id="y-d3" class="tag-checkbox"><label for="y-d3" class="tag-label">D3</label>
+                        <input type="radio" name="year" id="y-d4" class="tag-checkbox"><label for="y-d4" class="tag-label">D4</label>
+                        <input type="radio" name="year" id="y-res" class="tag-checkbox"><label for="y-res" class="tag-label">Resident</label>
+                        <input type="radio" name="year" id="y-post" class="tag-checkbox"><label for="y-post" class="tag-label">Post-Doc / Fellow</label>
+                        <input type="radio" name="year" id="y-fac" class="tag-checkbox"><label for="y-fac" class="tag-label">Faculty</label>
+                        <input type="radio" name="year" id="y-staff" class="tag-checkbox"><label for="y-staff" class="tag-label">Staff</label>
+                        <input type="radio" name="year" id="y-other" class="tag-checkbox"><label for="y-other" class="tag-label">Other</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ SECTION 2: WHAT HAPPENED ============ -->
+    <section class="section-spread" id="sec-2">
+        <div class="glass-section reveal-box">
+            <span class="section-num">02 // What Happened?</span>
+            <h2 class="section-title">Tell us the story.</h2>
+
+            <div class="field-group">
+                <div>
+                    <label>Short Title *</label>
+                    <input type="text" placeholder='e.g. "Research poster accepted at IADR"' required>
+                </div>
+                <div>
+                    <label>Tell Us More *</label>
+                    <p class="field-hint">Who was involved? What happened? Why does it matter? Don't overthink it.</p>
+                    <textarea rows="5" placeholder="Just tell us the story..." required></textarea>
+                </div>
+                <div class="field-row">
+                    <div>
+                        <label>When did this happen?</label>
+                        <input type="date">
+                    </div>
+                    <div>
+                        <label>Where?</label>
+                        <input type="text" placeholder="On campus, conference, virtual...">
+                    </div>
+                </div>
+                <div>
+                    <label>Category (select all that apply)</label>
+                    <div class="tag-group">
+                        <input type="checkbox" id="c1" class="tag-checkbox"><label for="c1" class="tag-label">Research / Publication</label>
+                        <input type="checkbox" id="c2" class="tag-checkbox"><label for="c2" class="tag-label">Award / Recognition</label>
+                        <input type="checkbox" id="c3" class="tag-checkbox"><label for="c3" class="tag-label">Community Service</label>
+                        <input type="checkbox" id="c4" class="tag-checkbox"><label for="c4" class="tag-label">Student Life</label>
+                        <input type="checkbox" id="c5" class="tag-checkbox"><label for="c5" class="tag-label">Clinical Achievement</label>
+                        <input type="checkbox" id="c6" class="tag-checkbox"><label for="c6" class="tag-label">Club / Org Event</label>
+                        <input type="checkbox" id="c7" class="tag-checkbox"><label for="c7" class="tag-label">Conference / Talk</label>
+                        <input type="checkbox" id="c8" class="tag-checkbox"><label for="c8" class="tag-label">Other</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ SECTION 3: PHOTOS & MEDIA ============ -->
+    <section class="section-spread" id="sec-3">
+        <div class="glass-section reveal-box" style="position: relative;">
+            <span class="section-num">03 // Photos & Media</span>
+            <h2 class="section-title">The visual evidence.</h2>
+
+            <p class="field-hint" style="margin-bottom: 1.5rem;">We strongly prefer high-quality photos when possible - they make a huge difference on the feed. Phone photos are fine too! Just make sure they're the highest resolution your device allows. You can also text photos directly to Parisa (ps3385@cumc.columbia.edu).</p>
+
+            <div style="position: relative;">
+                <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>Click to upload photos or videos</span>
+                </div>
+                <input type="file" id="fileInput" multiple accept="image/*,video/*" style="display:none;">
+
+                <div class="polaroid" id="polaroid">
+                    <div class="polaroid-inner" id="polaroidInner">
+                        <svg viewBox="0 0 24 24" stroke-width="1.5" id="polaroidPlaceholder"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        <img id="polaroidPreview" style="width:100%;height:100%;object-fit:cover;display:none;" alt="">
+                    </div>
+                    <p id="polaroidFilename">CDM_ARCHIVE.JPG</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 3rem;">
+                <label>Captions, quotes, or text you'd like us to use?</label>
+                <p class="field-hint">If someone said something great or there's a caption you love, drop it here.</p>
+                <textarea rows="3" placeholder="Optional..."></textarea>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ SECTION 4: ANYTHING ELSE ============ -->
+    <section class="section-spread" id="sec-4">
+        <div class="glass-section reveal-box">
+            <span class="section-num">04 // A Few More Things</span>
+            <h2 class="section-title">Details & tips.</h2>
+
+            <div class="field-group">
+                <div>
+                    <label>Is this time-sensitive?</label>
+                    <div class="urgency-group">
+                        <input type="radio" name="urgency" id="u1" class="urgency-radio"><label for="u1" class="urgency-label">Not urgent - post whenever</label>
+                        <input type="radio" name="urgency" id="u2" class="urgency-radio"><label for="u2" class="urgency-label">Somewhat timely - within a week or two would be great</label>
+                        <input type="radio" name="urgency" id="u3" class="urgency-radio"><label for="u3" class="urgency-label">Time-sensitive - happening soon and we'd love coverage</label>
+                        <input type="radio" name="urgency" id="u4" class="urgency-radio"><label for="u4" class="urgency-label">Already happened - just want it documented</label>
+                    </div>
+                </div>
+                <div>
+                    <label>Anyone to tag or credit?</label>
+                    <input type="text" placeholder="Names, Instagram handles, departments...">
+                </div>
+                <div>
+                    <label>Relevant links?</label>
+                    <input type="text" placeholder="Articles, registration pages, event flyers...">
+                </div>
+                <div>
+                    <label>Anything coming up we should know about?</label>
+                    <p class="field-hint">Think of this as a tip line! If something cool is happening soon, give us a heads up so we can plan coverage.</p>
+                    <textarea rows="3" placeholder="Optional tip..."></textarea>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ SECTION 5: PERMISSION & SUBMIT ============ -->
+    <section class="section-spread" id="sec-5">
+        <div class="glass-section reveal-box" style="text-align: center;">
+            <span class="section-num">05 // Permission</span>
+            <h2 class="section-title">Almost there.</h2>
+
+            <div class="permission-row" style="text-align: left;">
+                <input type="checkbox" id="permission" required>
+                <p>I give the CDM Social Media team permission to use the photos, videos, and information I've submitted on @columbiadentalmed social media platforms (Instagram, Facebook, LinkedIn).</p>
+            </div>
+
+            <button type="submit" class="submit-btn">Submit Your Story</button>
+
+            <p style="font-family: 'Space Mono', monospace; font-size: 0.6rem; margin-top: 2rem; color: var(--text-dim); opacity: 0.5; line-height: 1.8; letter-spacing: 0.05em;">
+                This form is in beta. Have feedback? We'd love to hear it.<br>
+                Questions? Reach out to Parisa Shahin - ps3385@cumc.columbia.edu
+            </p>
+        </div>
+    </section>
+
+    </form>
+
+    <footer>
+        @COLUMBIADENTALMED // INSTAGRAM - FACEBOOK - LINKEDIN<br><br>
+        <a href="https://www.instagram.com/columbiadentalmed/" target="_blank">Follow us</a>
+    </footer>
+
+    <script>
+        // ==================== GSAP ANIMATIONS ====================
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Reveal each glass card on scroll
+        document.querySelectorAll('.reveal-box').forEach((box) => {
+            gsap.from(box, {
+                scrollTrigger: {
+                    trigger: box,
+                    start: "top 85%",
+                    end: "top 35%",
+                    scrub: 1,
+                    toggleActions: "play none none reverse"
+                },
+                y: 80,
+                opacity: 0,
+                scale: 0.95,
+                rotateX: 5,
+                duration: 1
+            });
+        });
+
+        // Track current section for page counter
+        const sections = ['sec-hero','sec-1','sec-2','sec-3','sec-4','sec-5'];
+        sections.forEach((id, index) => {
+            const el = document.getElementById(id);
+            if (el) {
+                ScrollTrigger.create({
+                    trigger: el,
+                    start: "top center",
+                    onEnter: () => document.getElementById('pageNum').innerText = String(index + 1).padStart(2, '0'),
+                    onEnterBack: () => document.getElementById('pageNum').innerText = String(index + 1).padStart(2, '0')
+                });
+            }
+        });
+
+        // Hero entrance animations
+        gsap.from('.hero-title-bold', {
+            y: 80, opacity: 0, duration: 1.4,
+            ease: "power3.out", delay: 0.2
+        });
+        gsap.from('.hero-title-italic', {
+            y: 60, opacity: 0, duration: 1.2,
+            ease: "power3.out", delay: 0.5
+        });
+        gsap.from('.hero-tagline', {
+            y: -20, opacity: 0, duration: 0.8,
+            ease: "power3.out", delay: 0.1
+        });
+        gsap.from('.hero-subtitle', {
+            y: 30, opacity: 0, duration: 1,
+            ease: "power3.out", delay: 0.8
+        });
+        gsap.from('.beta-banner', {
+            scaleX: 0, opacity: 0, duration: 0.8,
+            ease: "power2.out", delay: 1.1
+        });
+
+        // ==================== MOUSE INTERACTIONS ====================
+
+        // Cursor glow follows mouse
+        const glow = document.getElementById('cursorGlow');
+        window.addEventListener('mousemove', (e) => {
+            glow.style.left = e.clientX + 'px';
+            glow.style.top = e.clientY + 'px';
+        });
+
+        // Floating collage follows mouse
+        const collage = document.getElementById('floatingCollage');
+        if (collage && collage.querySelector('img').naturalWidth > 0) {
+            window.addEventListener('mousemove', (e) => {
+                const x = (window.innerWidth / 2 - e.clientX) / 25;
+                const y = (window.innerHeight / 2 - e.clientY) / 25;
+                gsap.to(collage, { x: x, y: y, duration: 1.5, ease: "power2.out" });
+            });
+        }
+
+        // Stars react to mouse with parallax
+        document.querySelectorAll('.floating-star').forEach((star, i) => {
+            const speed = 15 + (i * 10);
+            window.addEventListener('mousemove', (e) => {
+                const x = (window.innerWidth / 2 - e.clientX) / speed;
+                const y = (window.innerHeight / 2 - e.clientY) / speed;
+                gsap.to(star, { x: x, y: y, duration: 2, ease: "power2.out" });
+            });
+        });
+
+        // Interactive title letters - gentle float animation
+        gsap.to(".title-char", {
+            y: "random(-6, 6)",
+            rotation: "random(-4, 4)",
+            duration: 2.5,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+            stagger: 0.08
+        });
+
+        // Title letters scale up on hover via GSAP
+        document.querySelectorAll('.title-char').forEach(char => {
+            char.addEventListener('mouseenter', () => {
+                gsap.to(char, { scale: 1.3, y: -12, rotation: 0, duration: 0.3 });
+            });
+            char.addEventListener('mouseleave', () => {
+                gsap.to(char, { scale: 1, y: "random(-6, 6)", rotation: "random(-4, 4)", duration: 0.5 });
+            });
+        });
+
+        // Parallax blobs on scroll
+        gsap.to('.blob', {
+            scrollTrigger: { trigger: 'body', start: 'top top', end: 'bottom bottom', scrub: 2 },
+            y: -200, ease: "none"
+        });
+
+        // File upload updates the polaroid preview
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    const preview = document.getElementById('polaroidPreview');
+                    const placeholder = document.getElementById('polaroidPlaceholder');
+                    const filename = document.getElementById('polaroidFilename');
+                    preview.src = ev.target.result;
+                    preview.style.display = 'block';
+                    placeholder.style.display = 'none';
+                    filename.textContent = file.name.length > 18 ? file.name.substring(0, 15) + '...' : file.name;
+                    // Animate the polaroid
+                    gsap.fromTo('#polaroid',
+                        { rotation: 20, scale: 0.8, opacity: 0 },
+                        { rotation: 6, scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.7)" }
+                    );
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Form submit handler - sends data to Google Apps Script
+        document.getElementById('cdmForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.querySelector('.submit-btn');
+            const originalText = btn.textContent;
+
+            // Check permission
+            if (!document.getElementById('permission').checked) {
+                alert('Please check the permission box before submitting.');
+                return;
+            }
+
+            btn.textContent = 'SUBMITTING...';
+            btn.style.pointerEvents = 'none';
+            btn.style.opacity = '0.6';
+
+            // Gather form data
+            const data = {
+                name: document.querySelector('#sec-1 input[type="text"]').value,
+                contact: document.querySelectorAll('#sec-1 input[type="text"]')[1].value,
+                year: document.querySelector('input[name="year"]:checked') ? document.querySelector('input[name="year"]:checked').nextElementSibling.textContent : '',
+                title: document.querySelector('#sec-2 input[type="text"]').value,
+                story: document.querySelector('#sec-2 textarea').value,
+                date: document.querySelector('#sec-2 input[type="date"]').value,
+                location: document.querySelectorAll('#sec-2 input[type="text"]')[1].value,
+                categories: Array.from(document.querySelectorAll('#sec-2 .tag-checkbox:checked')).map(cb => cb.nextElementSibling.textContent).join(', '),
+                captions: document.querySelector('#sec-3 textarea') ? document.querySelector('#sec-3 textarea').value : '',
+                urgency: document.querySelector('input[name="urgency"]:checked') ? document.querySelector('input[name="urgency"]:checked').nextElementSibling.textContent : '',
+                tags: document.querySelectorAll('#sec-4 input[type="text"]')[0] ? document.querySelectorAll('#sec-4 input[type="text"]')[0].value : '',
+                links: document.querySelectorAll('#sec-4 input[type="text"]')[1] ? document.querySelectorAll('#sec-4 input[type="text"]')[1].value : '',
+                tipline: document.querySelector('#sec-4 textarea') ? document.querySelector('#sec-4 textarea').value : '',
+                timestamp: new Date().toISOString()
+            };
+
+            // APPS_SCRIPT_URL will be replaced with actual deployment URL
+            const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzzniqWZw5dGIcSrtTDYD7woeRzESd1MvHPe-PCtw0q3-QFalcmN6TwRsOWW628lHEo/exec';
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(() => {
+                btn.textContent = 'SUBMITTED!';
+                btn.style.background = '#B9D9EB';
+                gsap.to(btn, { scale: 1.05, duration: 0.3, yoyo: true, repeat: 1 });
+                setTimeout(() => {
+                    alert('Thank you for submitting! The CDM Social Media team will review your submission and may follow up for details. Follow us @columbiadentalmed!');
+                    btn.textContent = originalText;
+                    btn.style.pointerEvents = 'auto';
+                    btn.style.opacity = '1';
+                    btn.style.background = '#fff';
+                    document.getElementById('cdmForm').reset();
+                }, 800);
+            })
+            .catch(err => {
+                console.error(err);
+                btn.textContent = originalText;
+                btn.style.pointerEvents = 'auto';
+                btn.style.opacity = '1';
+                alert('Something went wrong. Please try again or reach out to Parisa directly.');
+            });
+        });
+    </script>
+</body>
+</html>
