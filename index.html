@@ -935,7 +935,7 @@
             y: -200, ease: "none"
         });
 
-        // File upload updates the polaroid preview
+        // File upload updates the polaroid preview only. Files are read on submit.
         document.getElementById('fileInput').addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (file && file.type.startsWith('image/')) {
@@ -948,7 +948,6 @@
                     preview.style.display = 'block';
                     placeholder.style.display = 'none';
                     filename.textContent = file.name.length > 18 ? file.name.substring(0, 15) + '...' : file.name;
-                    // Animate the polaroid
                     gsap.fromTo('#polaroid',
                         { rotation: 20, scale: 0.8, opacity: 0 },
                         { rotation: 6, scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.7)" }
@@ -958,8 +957,23 @@
             }
         });
 
-        // Form submit handler - sends data to Google Apps Script
-        document.getElementById('cdmForm').addEventListener('submit', function(e) {
+        // Helper - promisify FileReader so we can await all files
+        function readFileAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve({
+                    name: file.name,
+                    type: file.type,
+                    size: file.size,
+                    data: reader.result
+                });
+                reader.onerror = () => reject(reader.error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Form submit handler - sends data (including photos) to Google Apps Script
+        document.getElementById('cdmForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             const btn = document.querySelector('.submit-btn');
             const originalText = btn.textContent;
@@ -973,6 +987,35 @@
             btn.textContent = 'SUBMITTING...';
             btn.style.pointerEvents = 'none';
             btn.style.opacity = '0.6';
+
+            // Read all selected files as base64 BEFORE building the payload
+            let photos = [];
+            const files = Array.from(document.getElementById('fileInput').files || []);
+            // Hard cap total payload to keep under Apps Script's ~50MB limit (base64 inflates ~33%)
+            const MAX_TOTAL_BYTES = 25 * 1024 * 1024;
+            const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
+            if (totalBytes > MAX_TOTAL_BYTES) {
+                btn.textContent = originalText;
+                btn.style.pointerEvents = 'auto';
+                btn.style.opacity = '1';
+                alert('Photos and videos total over 25MB. Please trim or text them directly to Parisa (ps3385@cumc.columbia.edu).');
+                return;
+            }
+            try {
+                if (files.length > 0) {
+                    btn.textContent = 'UPLOADING ' + files.length + ' FILE' + (files.length > 1 ? 'S' : '') + '...';
+                    photos = await Promise.all(files.map(readFileAsBase64));
+                }
+            } catch (err) {
+                console.error('File read error:', err);
+                btn.textContent = originalText;
+                btn.style.pointerEvents = 'auto';
+                btn.style.opacity = '1';
+                alert('Couldn\'t read one of the files. Please try again or text photos to Parisa.');
+                return;
+            }
+
+            btn.textContent = 'SUBMITTING...';
 
             // Gather form data
             const data = {
@@ -989,19 +1032,21 @@
                 tags: document.querySelectorAll('#sec-4 input[type="text"]')[0] ? document.querySelectorAll('#sec-4 input[type="text"]')[0].value : '',
                 links: document.querySelectorAll('#sec-4 input[type="text"]')[1] ? document.querySelectorAll('#sec-4 input[type="text"]')[1].value : '',
                 tipline: document.querySelector('#sec-4 textarea') ? document.querySelector('#sec-4 textarea').value : '',
-                timestamp: new Date().toISOString()
+                timestamp: new Date().toISOString(),
+                photos: photos
             };
 
-            // APPS_SCRIPT_URL will be replaced with actual deployment URL
             const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzzniqWZw5dGIcSrtTDYD7woeRzESd1MvHPe-PCtw0q3-QFalcmN6TwRsOWW628lHEo/exec';
 
-            fetch(SCRIPT_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data)
-            })
-            .then(() => {
+            // Note - text/plain content-type avoids the CORS preflight that application/json would
+            // trigger. Apps Script still receives the raw JSON string via e.postData.contents.
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(data)
+                });
                 btn.textContent = 'SUBMITTED!';
                 btn.style.background = '#B9D9EB';
                 gsap.to(btn, { scale: 1.05, duration: 0.3, yoyo: true, repeat: 1 });
@@ -1013,14 +1058,13 @@
                     btn.style.background = '#fff';
                     document.getElementById('cdmForm').reset();
                 }, 800);
-            })
-            .catch(err => {
+            } catch (err) {
                 console.error(err);
                 btn.textContent = originalText;
                 btn.style.pointerEvents = 'auto';
                 btn.style.opacity = '1';
                 alert('Something went wrong. Please try again or reach out to Parisa directly.');
-            });
+            }
         });
     </script>
 </body>
