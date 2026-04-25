@@ -980,7 +980,7 @@
 
             // Check permission
             if (!document.getElementById('permission').checked) {
-                alert('Please check the permission box before submitting.');
+                showModal('Please check the permission box before submitting.');
                 return;
             }
 
@@ -998,7 +998,7 @@
                 btn.textContent = originalText;
                 btn.style.pointerEvents = 'auto';
                 btn.style.opacity = '1';
-                alert('Photos and videos total over 25MB. Please trim or text them directly to Parisa (ps3385@cumc.columbia.edu).');
+                showModal('Photos and videos total over 25MB. Please trim or text them directly to Parisa (ps3385@cumc.columbia.edu).');
                 return;
             }
             try {
@@ -1011,7 +1011,7 @@
                 btn.textContent = originalText;
                 btn.style.pointerEvents = 'auto';
                 btn.style.opacity = '1';
-                alert('Couldn\'t read one of the files. Please try again or text photos to Parisa.');
+                showModal('Couldn\'t read one of the files. Please try again or text photos to Parisa.');
                 return;
             }
 
@@ -1051,7 +1051,7 @@
                 btn.style.background = '#B9D9EB';
                 gsap.to(btn, { scale: 1.05, duration: 0.3, yoyo: true, repeat: 1 });
                 setTimeout(() => {
-                    alert('Thank you for submitting! The CDM Social Media team will review your submission and may follow up for details. Follow us @columbiadentalmed!');
+                    showThankYou('Thank you for submitting! The CDM Social Media team will review your submission and may follow up for details. Follow us @columbiadentalmed!');
                     btn.textContent = originalText;
                     btn.style.pointerEvents = 'auto';
                     btn.style.opacity = '1';
@@ -1063,9 +1063,25 @@
                 btn.textContent = originalText;
                 btn.style.pointerEvents = 'auto';
                 btn.style.opacity = '1';
-                alert('Something went wrong. Please try again or reach out to Parisa directly.');
+                showModal('Something went wrong. Please try again or reach out to Parisa directly.');
             }
         });
+
+        // custom modal so the browser doesn't show "parisashahin.github.io says"
+        // pass a label for success messages, omit for plain alerts/errors
+        function showModal(message, label) {
+            const overlay = document.createElement('div');
+            overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;animation:fadeIn 0.3s ease';
+            const labelHtml = label
+                ? '<div style="font-family:\'Space Mono\',monospace;font-size:11px;letter-spacing:2px;color:#B9D9EB;margin-bottom:16px">' + label + '</div>'
+                : '';
+            overlay.innerHTML = '<div style="background:#1a1a1a;border:1px solid #B9D9EB;border-radius:12px;padding:40px 32px;max-width:440px;text-align:center;box-shadow:0 20px 60px rgba(185,217,235,0.15)">' + labelHtml + '<div style="font-family:\'Cormorant Garamond\',serif;font-size:24px;color:#fff;line-height:1.4;margin-bottom:24px">' + message + '</div><button id="modalClose" style="font-family:\'Space Mono\',monospace;font-size:12px;letter-spacing:1.5px;background:#B9D9EB;color:#000;border:none;padding:12px 28px;border-radius:6px;cursor:pointer">CLOSE</button></div>';
+            document.body.appendChild(overlay);
+            const close = () => overlay.remove();
+            document.getElementById('modalClose').addEventListener('click', close);
+            overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+        }
+        function showThankYou(message) { showModal(message, 'CDM SOCIAL MEDIA TEAM'); }
     </script>
 </body>
 </html>
